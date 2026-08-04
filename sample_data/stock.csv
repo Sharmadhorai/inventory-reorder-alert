@@ -1,0 +1,11 @@
+item name,current quantity,reorder threshold
+Hammer,5,10
+Screws (Box),150,50
+Safety Goggles,0,15
+Drill Bits,,8
+Measuring Tape,ten,5
+,12,10
+Paint Brush,25,high
+Wrench,25,10
+Level,2.5,5.0
+Work Gloves,8,8

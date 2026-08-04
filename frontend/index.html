@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockPulse - Warehouse Stock & Restock Analyzer</title>
+    <meta name="description" content="A premium warehouse stock management and restock reporting tool. Upload your CSV, analyze thresholds, edit inline, and generate restock reports.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Background blur elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="brand">
+                <div class="logo-icon">
+                    <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 17L12 22L22 17" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M2 12L12 17L22 12" stroke="url(#logoGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                        <defs>
+                            <linearGradient id="logoGrad" x1="2" y1="2" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8b5cf6"/>
+                                <stop offset="1" stop-color="#3b82f6"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>StockPulse</h1>
+                    <span class="sub-brand">Warehouse Intelligence Suite</span>
+                </div>
+            </div>
+            <div class="header-actions">
+                <a href="/api/sample-csv" id="btnDownloadSample" class="btn btn-secondary btn-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    Download Sample CSV
+                </a>
+            </div>
+        </header>
+
+        <!-- Main Workspace -->
+        <main class="workspace">
+            <!-- Left Panel: Uploader & Control Center -->
+            <section class="control-panel">
+                <!-- CSV Drag and Drop Zone -->
+                <div class="panel-card glassmorphism">
+                    <h2 class="panel-title">Upload Inventory File</h2>
+                    <div id="dropzone" class="dropzone">
+                        <input type="file" id="fileInput" accept=".csv" class="hidden-file-input">
+                        <div class="dropzone-content">
+                            <div class="cloud-icon">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <h3>Drag & Drop CSV File</h3>
+                            <p>or click to browse from your computer</p>
+                            <div class="file-type-badge">CSV files only</div>
+                        </div>
+                    </div>
+                    <div id="uploadStatus" class="upload-status hidden">
+                        <div class="progress-bar-container">
+                            <div id="progressBar" class="progress-bar"></div>
+                        </div>
+                        <span id="statusMessage" class="status-msg">Analyzing inventory records...</span>
+                    </div>
+                </div>
+
+                <!-- Warnings and Logs -->
+                <div id="warningsCard" class="panel-card glassmorphism hidden">
+                    <div class="panel-title-container">
+                        <h2 class="panel-title warning-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                            Analysis Anomalies
+                        </h2>
+                        <span id="warningBadge" class="badge badge-warning">0</span>
+                    </div>
+                    <p class="panel-subtitle">Some rows contain missing or malformed values. They have been parsed automatically, but verify them below.</p>
+                    <div id="warningsList" class="warnings-list">
+                        <!-- warnings dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Export Report Options -->
+                <div id="exportCard" class="panel-card glassmorphism disabled">
+                    <h2 class="panel-title">Report Builder</h2>
+                    <p class="panel-subtitle">Generate a finalized inventory restock list for your warehouse operations.</p>
+                    
+                    <div class="export-settings">
+                        <label class="form-label">Select Report Format</label>
+                        <div class="format-options">
+                            <label class="format-option-card">
+                                <input type="radio" name="reportFormat" value="txt" checked>
+                                <div class="format-card-content">
+                                    <span class="format-title">Text Summary (.txt)</span>
+                                    <span class="format-desc">Human-readable console layout suitable for pasting or printing.</span>
+                                </div>
+                            </label>
+                            <label class="format-option-card">
+                                <input type="radio" name="reportFormat" value="csv">
+                                <div class="format-card-content">
+                                    <span class="format-title">Restock CSV (.csv)</span>
+                                    <span class="format-desc">Structured spreadsheet mapping low items to purchase counts.</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="btnExport" class="btn btn-primary btn-full" disabled>
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Generate Restock Report
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Dashboard Metrics & Stock Grid -->
+            <section class="dashboard-panel">
+                <!-- Stats Overview -->
+                <div class="stats-grid">
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon icon-blue">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Total SKUs</span>
+                            <h3 id="statTotalItems" class="stat-value">0</h3>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon icon-emerald">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Healthy Stock</span>
+                            <h3 id="statHealthyItems" class="stat-value text-emerald">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glassmorphism" id="statCardLow">
+                        <div class="stat-icon icon-amber">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Low Stock</span>
+                            <h3 id="statLowStock" class="stat-value text-amber">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glassmorphism" id="statCardOut">
+                        <div class="stat-icon icon-rose">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Out of Stock</span>
+                            <h3 id="statOutOfStock" class="stat-value text-rose">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glassmorphism">
+                        <div class="stat-icon icon-violet">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <div class="stat-info">
+                            <span class="stat-label">Stock Health</span>
+                            <h3 id="statHealthScore" class="stat-value text-violet">0%</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Grid and Table Panel -->
+                <div class="panel-card glassmorphism flex-grow">
+                    <div class="panel-header-actions">
+                        <div class="panel-header-titles">
+                            <h2 class="panel-title">Inventory Ledger</h2>
+                            <p class="panel-subtitle">Review items, adjust quantities, and resolve critical alerts in real time.</p>
+                        </div>
+                        
+                        <div id="tableFilters" class="table-filters hidden">
+                            <div class="search-box">
+                                <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                                <input type="text" id="searchInput" placeholder="Search item...">
+                            </div>
+                            <div class="tabs">
+                                <button class="tab-btn active" data-filter="all">All</button>
+                                <button class="tab-btn" data-filter="restock">Needs Restock</button>
+                                <button class="tab-btn" data-filter="out">Out of Stock</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Ledger Table Area -->
+                    <div class="table-container">
+                        <!-- Welcome / Empty State -->
+                        <div id="emptyState" class="empty-state">
+                            <div class="empty-state-icon">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+                                    <line x1="12" y1="22.08" x2="12" y2="12"/>
+                                </svg>
+                            </div>
+                            <h3>No Inventory Loaded</h3>
+                            <p>Upload a CSV file or download the sample to view the interactive ledger and stats.</p>
+                            <button id="btnTriggerUpload" class="btn btn-primary mt-4">Browse Files</button>
+                        </div>
+
+                        <!-- Data Table -->
+                        <table id="stockTable" class="stock-table hidden">
+                            <thead>
+                                <tr>
+                                    <th style="width: 80px;">Row</th>
+                                    <th>Item Description</th>
+                                    <th style="width: 180px;">Current Stock</th>
+                                    <th style="width: 180px;">Reorder Threshold</th>
+                                    <th style="width: 140px;">Status</th>
+                                    <th style="width: 130px;">Priority</th>
+                                    <th style="width: 155px; text-align: center;">Suggested Reorder</th>
+                                    <th style="width: 80px; text-align: center;">Issues</th>
+                                </tr>
+                             </thead>
+                            <tbody id="stockTableBody">
+                                <!-- Loaded records injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <p>StockPulse System | Backend: Python (FastAPI + csv.DictReader) | Frontend: Pure HTML5, CSS3, & Modern JS</p>
+        </footer>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="/static/app.js"></script>
+</body>
+</html>

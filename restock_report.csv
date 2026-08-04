@@ -1,0 +1,7 @@
+Item Name,Current Quantity,Reorder Threshold,Status,Priority Level,Suggested Restock Quantity
+Hammer,5,10,Low Stock,Low,15
+Safety Goggles,0,15,Out of Stock,Critical,30
+Drill Bits,0,8,Out of Stock,Critical,16
+Measuring Tape,0,5,Out of Stock,Critical,10
+Level,2.5,5,Low Stock,Low,7.5
+Work Gloves,8,8,Low Stock,Low,8
